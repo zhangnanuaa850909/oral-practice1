@@ -1619,7 +1619,7 @@ function renderPageRecordingResult(target, audioUrl) {
   
   if (spoken && targetText) {
     const { comparison, wordHTML, wrongWordsList } = buildWordComparisonHTML(targetText, spoken);
-    const isGood = comparison.score >= 70;
+    const isGood = comparison.score >= 90;
     
     resultEl.className = `recog-result show ${isGood ? 'good' : 'bad'}`;
     resultEl.innerHTML = `
@@ -2395,7 +2395,7 @@ function processResult(idx, targetEn, targetCn, spoken) {
     }
   }).join(' ');
   
-  const isGood = comparison.score >= 70;
+  const isGood = comparison.score >= 90;
   
   // Count wrong words for feedback
   const wrongWords = comparison.results.filter(r => !r.correct);
@@ -2649,7 +2649,7 @@ async function wrongRecord(wrongIdx) {
       `<span class="${r.correct ? 'word-correct' : 'word-wrong'}">${r.word}</span>`
     ).join(' ');
     
-    const isGood = comparison.score >= 70;
+    const isGood = comparison.score >= 90;
     resultEl.className = `recog-result show ${isGood ? 'good' : 'bad'}`;
     resultEl.innerHTML = `
       <div class="recog-text"><strong>你说的：</strong>${spoken}<br><strong>对比：</strong>${wordHTML}</div>
@@ -2903,7 +2903,7 @@ async function speedRecord() {
     const spoken = event.results[0][0].transcript;
     const comparison = compareWords(s.en, spoken);
     const resultEl = document.getElementById('speed-result');
-    const isGood = comparison.score >= 70;
+    const isGood = comparison.score >= 90;
     
     let wordHTML = comparison.results.map(r => 
       `<span class="${r.correct ? 'word-correct' : 'word-wrong'}">${r.word}</span>`
