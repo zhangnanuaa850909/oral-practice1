@@ -2199,7 +2199,7 @@ function renderPractice() {
           <button class="action-btn" onclick="toggleFavorite(${currentDay}, ${globalIdx}, '${escapeJS(s.en)}', '${escapeJS(s.cn)}')" title="${isFavorited ? '取消收藏' : '收藏'}">
             ${isFavorited ? '⭐' : '☆'} 收藏
           </button>
-          ${isCorrect ? '<span class="action-btn correct-mark">✅ 已掌握</span>' : `<button class="action-btn" onclick="markAsCorrect(${globalIdx}, '${escapeJS(s.en)}', '${escapeJS(s.cn)}')">✅ 标记掌握</button>`}
+          ${isCorrect ? '<span class="action-btn correct-mark">✅ 已掌握</span>' : '<button class="action-btn" onclick="markAsCorrect(' + globalIdx + ')">✅ 标记掌握</button>'}
           ${i < sentences.length - 1 ? `<button class="action-btn" onclick="scrollToNext(${globalIdx + 1})" title="跳到下一句">下一句 ➜</button>` : ''}
         </div>
         <div class="recog-result" id="result-${globalIdx}"></div>
@@ -2490,9 +2490,13 @@ function processResult(idx, targetEn, targetCn, spoken) {
 // ============================================================
 // MANUAL MARK AS CORRECT
 // ============================================================
-function markAsCorrect(idx, targetEn, targetCn) {
+function markAsCorrect(idx) {
   const dayData = DAYS_DATA.find(d => d.day === currentDay);
   if (!dayData) return;
+  
+  const allSentences = [...dayData.basic, ...dayData.advanced];
+  const sentence = allSentences[idx];
+  if (!sentence) return;
   
   if (!state.dayProgress[currentDay]) {
     state.dayProgress[currentDay] = { correct: [], wrong: [], completed: false };
