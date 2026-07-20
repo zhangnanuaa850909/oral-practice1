@@ -2199,7 +2199,7 @@ function renderPractice() {
           <button class="action-btn" onclick="toggleFavorite(${currentDay}, ${globalIdx}, '${escapeJS(s.en)}', '${escapeJS(s.cn)}')" title="${isFavorited ? '取消收藏' : '收藏'}">
             ${isFavorited ? '⭐' : '☆'} 收藏
           </button>
-          ${isCorrect ? '<span class=\"action-btn correct-mark\">✅ 已掌握</span>' : '<button class=\"action-btn\" onclick=\"markAsCorrect(' + globalIdx + ', \\'' + escapeJS(s.en) + '\\', \\'' + escapeJS(s.cn) + '\\')\">✅ 标记掌握</button>'}
+          ${isCorrect ? '<span class="action-btn correct-mark">✅ 已掌握</span>' : `<button class="action-btn" onclick="markAsCorrect(${globalIdx}, '${escapeJS(s.en)}', '${escapeJS(s.cn)}')">✅ 标记掌握</button>`}
           ${i < sentences.length - 1 ? `<button class="action-btn" onclick="scrollToNext(${globalIdx + 1})" title="跳到下一句">下一句 ➜</button>` : ''}
         </div>
         <div class="recog-result" id="result-${globalIdx}"></div>
@@ -2488,40 +2488,33 @@ function processResult(idx, targetEn, targetCn, spoken) {
 
 
 // ============================================================
-// MANUAL MARK AS CORRECT (手动标记为已掌握)
+// MANUAL MARK AS CORRECT
 // ============================================================
 function markAsCorrect(idx, targetEn, targetCn) {
   const dayData = DAYS_DATA.find(d => d.day === currentDay);
   if (!dayData) return;
   
-  // Initialize progress
   if (!state.dayProgress[currentDay]) {
     state.dayProgress[currentDay] = { correct: [], wrong: [], completed: false };
   }
   const prog = state.dayProgress[currentDay];
   
-  // Mark as correct
   if (!prog.correct.includes(idx)) {
     prog.correct.push(idx);
     state.totalCorrect++;
     state.totalPracticed++;
     addExp(10);
-    
     showTooltip('✅ 已标记为掌握！');
   } else {
     showTooltip('ℹ️ 这句话已经掌握了');
     return;
   }
   
-  // Remove from wrong if was there
   prog.wrong = prog.wrong.filter(w => w !== idx);
-  
-  // Remove from wrong book
   state.wrongBook = state.wrongBook.filter(w => 
     !(w.day === currentDay && w.index === idx)
   );
   
-  // Check day completion
   if (prog.correct.length >= 10 && !prog.completed) {
     prog.completed = true;
     checkStreak();
@@ -2530,7 +2523,7 @@ function markAsCorrect(idx, targetEn, targetCn) {
   }
   
   saveState();
-  render(); // 重新渲染以更新UI
+  render();
 }
 
 function showComplete(prog) {
